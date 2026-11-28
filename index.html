@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antibody Bistro & Kitchen (NRS414)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+  body{background:linear-gradient(135deg,#fff3e0,#fce4ec);min-height:100vh;padding:15px;display:flex;justify-content:center;align-items:center}
+  .cafe{max-width:900px;width:100%;background:#fffaf3;border-radius:24px;border:4px solid #8d5524;box-shadow:0 12px 30px rgba(92,51,23,.2);overflow:hidden}
+  .awning{height:24px;background:repeating-linear-gradient(90deg,#d84315 0,#d84315 30px,#fff8e1 30px,#fff8e1 60px)}
+  .top{background:#4e342e;color:#fff8e1;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .top h1{font-size:1.5rem}
+  .top p{font-size:.82rem;color:#ffe0b2}
+  .snd-btns{display:flex;gap:8px}
+  .sbtn{background:#6d4c41;color:#fff;border:1px solid #d7ccc8;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:.8rem;font-weight:bold}
+  .sbtn.on{background:#2e7d32;border-color:#a5d6a7}
+  .body-pad{padding:20px}
+  .hud{display:flex;justify-content:space-between;background:#efebe9;padding:10px 16px;border-radius:12px;font-weight:bold;color:#3e2723;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+  .lvl-tag{background:#ff8f00;color:#fff;padding:2px 10px;border-radius:12px;font-size:.85rem}
+  .barista-box{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #d7ccc8;padding:12px 16px;border-radius:16px;margin-bottom:18px}
+  .bubble{font-size:.95rem;color:#4e342e;line-height:1.4}
+  .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:#fff;border:3px solid #d7ccc8;border-radius:16px;padding:12px;text-align:center;cursor:pointer;transition:.2s}
+  .card:hover:not(.done){transform:translateY(-4px);border-color:#d84315;box-shadow:0 6px 15px rgba(216,67,21,.2)}
+  .card.done{background:#e8f5e9;border-color:#43a047;cursor:default}
+  .food-name{font-weight:bold;color:#3e2723;margin-top:6px;font-size:1rem}
+  .food-tag{font-size:.78rem;color:#795548;margin-top:3px}
+  .tray{margin-top:18px;background:#d7ccc8;padding:12px 16px;border-radius:14px;border:2px dashed #6d4c41}
+  .tray h3{font-size:.9rem;color:#3e2723;margin-bottom:6px}
+  .tray-items{display:flex;gap:10px;flex-wrap:wrap;min-height:32px;align-items:center}
+  .badge{background:#fff;padding:4px 12px;border-radius:20px;font-size:.85rem;font-weight:bold;color:#2e7d32;border:1px solid #81c784}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;justify-content:center;align-items:center;padding:15px;z-index:99}
+  .modal.show{display:flex}
+  .mbox{background:#fffaf3;max-width:540px;width:100%;border-radius:20px;padding:22px;border:4px solid #6d4c41}
+  .opt{display:block;width:100%;text-align:left;padding:11px 14px;margin:8px 0;border-radius:10px;border:2px solid #d7ccc8;background:#fff;font-size:.93rem;cursor:pointer}
+  .opt:hover:not(:disabled){background:#fff3e0;border-color:#ef6c00}
+  .opt.ok{background:#c8e6c9;border-color:#2e7d32;font-weight:bold}
+  .opt.no{background:#ffcdd2;border-color:#c62828}
+  .fb{margin-top:10px;padding:10px;border-radius:10px;background:#efebe9;font-size:.88rem;line-height:1.4}
+  .btn-act{margin-top:12px;background:#d84315;color:#fff;border:none;padding:10px 20px;border-radius:10px;font-weight:bold;cursor:pointer;float:right}
+  @media(max-width:650px){.menu-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="cafe">
+  <div class="awning"></div>
+  <div class="top">
+    <div>
+      <h1>🍽️ Antibody Bistro &amp; Kitchen</h1>
+      <p>NRS414: Antigen–Antibody Interaction · Order &amp; Unlock Your Meal!</p>
+    </div>
+    <div class="snd-btns">
+      <button type="button" class="sbtn" id="bgmBtn">🎵 Cafe Music: OFF</button>
+      <button type="button" class="sbtn on" id="sfxBtn">🔔 Sound FX: ON</button>
+    </div>
+  </div>
+
+  <div class="body-pad">
+    <div class="hud">
+      <div>🍽️ Hidangan Selesai: <span id="doneCnt">0</span>/6</div>
+      <div>📊 Tahap Soalan: <span class="lvl-tag" id="lvlLabel">EASY</span></div>
+      <div>⭐ Skor: <span id="scoreVal">0</span></div>
+    </div>
+
+    <div class="barista-box">
+      <svg width="56" height="56" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="30" fill="#ffe0b2"/>
+        <path d="M16 26 Q32 10 48 26" fill="#4e342e"/>
+        <circle cx="25" cy="31" r="2.5" fill="#3e2723"/><circle cx="39" cy="31" r="2.5" fill="#3e2723"/>
+        <path d="M26 40 Q32 46 38 40" stroke="#d84315" stroke-width="2.5" fill="none"/>
+        <rect x="20" y="8" width="24" height="10" rx="4" fill="#fff" stroke="#bcaaa4"/>
+      </svg>
+      <div class="bubble" id="chefMsg">
+        <strong>Chef Barista Hanna:</strong> "Selamat datang ke Antibody Bistro! Klik makanan kegemaran anda di bawah dan jawab soalan klinikal untuk menikmatinya. Tahap soalan meningkat automatik dari <b>Easy ➔ Medium ➔ Hard</b>!"
+      </div>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+
+    <div class="tray">
+      <h3>🛎️ Dulang Hidangan Anda (Served Tray):</h3>
+      <div class="tray-items" id="trayBox"><span style="color:#6d4c41;font-size:.85rem;">Belum ada makanan dihidangkan. Klik menu di atas untuk memesan!</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="qModal">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="color:#d84315;" id="mFoodTitle">Pesanan: Nasi Lemak</strong>
+      <span class="lvl-tag" id="mLvlBadge">EASY</span>
+    </div>
+    <p style="font-weight:bold;margin-bottom:10px;color:#3e2723;" id="mQText"></p>
+    <div id="mOpts"></div>
+    <div class="fb" id="mFb" style="display:none;"></div>
+    <button type="button" class="btn-act" id="mCloseBtn" style="display:none;">Teruskan ➡</button>
+    <div style="clear:both"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  var sfxOn=true, bgmOn=false, audioCtx=null, bgmTimer=null;
+  var completed=0, score=0, currentFoodIdx=-1;
+
+  function initAudio(){
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  }
+  function playTone(freq,dur,type,vol){
+    if(!sfxOn) return;
+    initAudio();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.12,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }
+  function playBell(){ playTone(880,0.4,'sine',0.15); setTimeout(function(){playTone(1174,0.5,'sine',0.12);},120); }
+  function playWin(){ playTone(523,0.15,'triangle',0.15); setTimeout(function(){playTone(659,0.15,'triangle',0.15);},130); setTimeout(function(){playTone(784,0.35,'triangle',0.15);},260); }
+  function playErr(){ playTone(220,0.25,'sawtooth',0.12); setTimeout(function(){playTone(180,0.3,'sawtooth',0.12);},180); }
+
+  document.getElementById('sfxBtn').addEventListener('click',function(){
+    sfxOn=!sfxOn;
+    this.textContent=sfxOn?'🔔 Sound FX: ON':'🔕 Sound FX: OFF';
+    this.className=sfxOn?'sbtn on':'sbtn';
+    if(sfxOn) playBell();
+  });
+
+  document.getElementById('bgmBtn').addEventListener('click',function(){
+    bgmOn=!bgmOn;
+    this.textContent=bgmOn?'🎵 Cafe Music: ON':'🎵 Cafe Music: OFF';
+    this.className=bgmOn?'sbtn on':'sbtn';
+    if(bgmOn){
+      initAudio();
+      var notes=[261.6,329.6,392.0,493.9,392.0,329.6]; var n=0;
+      bgmTimer=setInterval(function(){
+        if(!bgmOn) return;
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type='sine'; o.frequency.value=notes[n%notes.length]; n++;
+        g.gain.setValueAtTime(0.04,audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.55);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime+0.55);
+      },600);
+    } else { clearInterval(bgmTimer); }
+  });
+
+  var foods=[
+    {name:"Nasi Lemak",desc:"Sambal, Telur & Ikan Bilis",done:false,svg:'<svg width="80" height="65" viewBox="0 0 80 65"><ellipse cx="40" cy="45" rx="34" ry="15" fill="#81c784"/><circle cx="35" cy="36" r="14" fill="#fff"/><circle cx="52" cy="40" r="9" fill="#d32f2f"/><ellipse cx="24" cy="42" rx="8" ry="6" fill="#fff9c4"/><circle cx="24" cy="42" r="3.5" fill="#fbc02d"/></svg>'},
+    {name:"Chicken Chop",desc:"Crispy Ayam & Sos Lada Hitam",done:false,svg:'<svg width="80" height="65" viewBox="0 0 80 65"><ellipse cx="40" cy="45" rx="34" ry="15" fill="#eceff1"/><ellipse cx="38" cy="38" rx="20" ry="11" fill="#d84315"/><path d="M25 36 Q38 42 50 35" stroke="#4e342e" stroke-width="4" fill="none"/><rect x="18" y="44" width="14" height="4" fill="#fdd835"/><rect x="20" y="49" width="14" height="4" fill="#fdd835"/></svg>'},
+    {name:"Nasi Kerabu",desc:"Nasi Biru Bunga Telang & Ulam",done:false,svg:'<svg width="80" height="65" viewBox="0 0 80 65"><ellipse cx="40" cy="45" rx="34" ry="15" fill="#ffe082"/><circle cx="38" cy="36" r="14" fill="#42a5f5"/><circle cx="53" cy="41" r="7" fill="#66bb6a"/><circle cx="24" cy="42" r="7" fill="#8d6e63"/></svg>'},
+    {name:"Spageti",desc:"Bolognese Tomato & Bebola Daging",done:false,svg:'<svg width="80" height="65" viewBox="0 0 80 65"><ellipse cx="40" cy="46" rx="34" ry="14" fill="#fff"/><path d="M20 42 Q40 22 60 42" fill="#ffd54f"/><circle cx="40" cy="34" r="10" fill="#e53935"/><circle cx="35" cy="33" r="4" fill="#6d4c41"/><circle cx="45" cy="35" r="4" fill="#6d4c41"/></svg>'},
